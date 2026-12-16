@@ -53,8 +53,12 @@ def subscription_form(key: str, subscription: dict | None = None):
         )
 
     if submitted:
-        if not name.strip():
+        if name is None or not name.strip():
             st.error("Indtast et navn.")
+            return
+
+        if price is None:
+            st.error("Indtast en gyldig pris.")
             return
 
         data = {

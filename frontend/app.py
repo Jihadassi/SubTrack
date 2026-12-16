@@ -34,6 +34,10 @@ subscriptions = api_request("GET", "/subscriptions")
 if subscriptions is None:
     st.stop()
 
+if not isinstance(subscriptions, list):
+    st.error("Kunne ikke hente abonnementer.")
+    st.stop()
+
 col1, col2, col3 = st.columns(3)
 
 with col1:
