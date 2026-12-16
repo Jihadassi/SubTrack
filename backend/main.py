@@ -27,7 +27,7 @@ CATEGORIES = [
 ]
 
 
-def validate_subscription(data: dict) -> dict:
+def validate_subscription(data: object) -> dict:
     if not isinstance(data, dict):
         raise ValueError("Ugyldige oplysninger.")
 
@@ -49,9 +49,12 @@ def validate_subscription(data: dict) -> dict:
     if interval not in ("monthly", "yearly"):
         raise ValueError("Vælg et gyldigt betalingsinterval.")
 
+    if not isinstance(next_payment, str):
+        raise ValueError("Indtast en gyldig betalingsdato.")
+
     try:
         next_payment = date.fromisoformat(next_payment).isoformat()
-    except (ValueError, TypeError):
+    except ValueError:
         raise ValueError("Indtast en gyldig betalingsdato.") from None
 
     return {
@@ -87,7 +90,15 @@ def add_subscription():
 
     subscription_id = create_subscription(**data)
 
-    return get_subscription(subscription_id), 201
+    if subscription_id is None:
+        return {"error": "Abonnementet kunne ikke oprettes."}, 500
+
+    result = get_subscription(subscription_id)
+
+    if result is None:
+        return {"error": "Abonnementet kunne ikke hentes."}, 500
+
+    return result, 201
 
 
 @app.put("/subscriptions/<int:subscription_id>")
@@ -102,7 +113,12 @@ def edit_subscription(subscription_id: int):
     if not updated:
         return {"error": "Abonnementet findes ikke."}, 404
 
-    return get_subscription(subscription_id), 200
+    result = get_subscription(subscription_id)
+
+    if result is None:
+        return {"error": "Abonnementet findes ikke."}, 404
+
+    return result, 200
 
 
 @app.delete("/subscriptions/<int:subscription_id>")
