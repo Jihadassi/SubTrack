@@ -1,0 +1,235 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SubTrack API",
+    "description": "REST API til administration af abonnementer.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5000",
+      "description": "Lokal Flask-server"
+    }
+  ],
+  "paths": {
+    "/subscriptions": {
+      "get": {
+        "summary": "Hent alle abonnementer",
+        "responses": {
+          "200": {
+            "description": "Liste over abonnementer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Subscription"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Opret et abonnement",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SubscriptionBody"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/subscriptions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Abonnementets ID",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Hent et abonnement",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "summary": "Rediger et abonnement",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SubscriptionBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Slet et abonnement",
+        "responses": {
+          "204": {
+            "description": "Abonnementet er slettet"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SubscriptionInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "category",
+          "price",
+          "interval",
+          "next_payment"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Netflix"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Streaming",
+              "Musik",
+              "Gaming",
+              "Fitness",
+              "Mobil og internet",
+              "Software",
+              "Forsikring",
+              "Andet"
+            ],
+            "example": "Streaming"
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Prisen i øre",
+            "example": 12900
+          },
+          "interval": {
+            "type": "string",
+            "enum": ["monthly", "yearly"],
+            "example": "monthly"
+          },
+          "next_payment": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-15"
+          }
+        }
+      },
+      "Subscription": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SubscriptionInput"
+          },
+          {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "readOnly": true,
+                "example": 1
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "Der opstod en fejl."
+          }
+        }
+      }
+    },
+    "requestBodies": {
+      "SubscriptionBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SubscriptionInput"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Success": {
+        "description": "Abonnement returneret",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Subscription"
+            }
+          }
+        }
+      },
+      "Created": {
+        "description": "Abonnement oprettet",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Subscription"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Ugyldige eller manglende oplysninger",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Abonnementet findes ikke",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}
