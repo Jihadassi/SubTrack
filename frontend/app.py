@@ -13,6 +13,7 @@ from frontend.components import (
     upcoming_payments,
 )
 from frontend.forms import add_subscription_form, manage_subscriptions
+from frontend.savings import savings_calculator
 
 st.set_page_config(
     page_title="SubTrack",
@@ -44,7 +45,9 @@ with col2:
 with col3:
     stat_card("Abonnementer", str(len(subscriptions)))
 
-overview, add, manage = st.tabs(["Mit overblik", "Tilføj abonnement", "Administrer"])
+overview, add, manage, savings = st.tabs(
+    ["Mit overblik", "Tilføj abonnement", "Administrer", "Besparelser"]
+)
 
 with overview:
     if not subscriptions:
@@ -69,3 +72,6 @@ with add:
 
 with manage:
     manage_subscriptions(subscriptions)
+
+with savings:
+    savings_calculator(subscriptions)
