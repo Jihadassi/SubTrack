@@ -2,7 +2,7 @@ from html import escape
 
 import streamlit as st
 
-from backend.calculations import monthly_cost, total_yearly
+from backend.calculations import calculate_savings, monthly_cost
 from frontend.components import format_price, stat_card
 
 
@@ -35,32 +35,25 @@ def savings_calculator(subscriptions: list[dict]) -> None:
             if checked:
                 selected.append(sub)
 
-    annual_saving = total_yearly(selected)
-    monthly_saving = annual_saving / 12
-
-    before = total_yearly(subscriptions) / 12
-    after = before - monthly_saving
-
-    percentage = monthly_saving / before * 100 if before else 0
-    remaining = 100 - percentage
+    savings = calculate_savings(subscriptions, selected)
 
     st.divider()
 
     stat_card(
         "Din potentielle månedlige besparelse",
-        format_price(monthly_saving),
+        format_price(savings["monthly"]),
     )
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        stat_card("Efter 1 år", format_price(annual_saving))
+        stat_card("Efter 1 år", format_price(savings["yearly"]))
 
     with col2:
-        stat_card("Efter 3 år", format_price(annual_saving * 3))
+        stat_card("Efter 3 år", format_price(savings["three_years"]))
 
     with col3:
-        stat_card("Efter 5 år", format_price(annual_saving * 5))
+        stat_card("Efter 5 år", format_price(savings["five_years"]))
 
     st.html(f"""
         <div class="panel">
@@ -68,7 +61,7 @@ def savings_calculator(subscriptions: list[dict]) -> None:
 
             <div class="category-row">
                 <span>Før</span>
-                <span>{escape(format_price(before))}</span>
+                <span>{escape(format_price(savings["before"]))}</span>
             </div>
 
             <div class="progress-track">
@@ -79,17 +72,17 @@ def savings_calculator(subscriptions: list[dict]) -> None:
 
             <div class="category-row">
                 <span>Efter</span>
-                <span>{escape(format_price(after))}</span>
+                <span>{escape(format_price(savings["after"]))}</span>
             </div>
 
             <div class="progress-track">
                 <div class="progress-fill"
-                     style="width:{remaining:.2f}%">
+                     style="width:{savings["remaining"]:.2f}%">
                 </div>
             </div>
 
             <div class="subscription-detail">
-                Du reducerer dine udgifter med {percentage:.1f}%.
+                Du reducerer dine udgifter med {savings["percentage"]:.1f}%.
             </div>
         </div>
     """)
