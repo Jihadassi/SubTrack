@@ -27,6 +27,7 @@ Abonnementerne gemmes permanent i en lokal SQLite-database.
 - **Docker og Docker Compose** – nem opstart og distribution.
 - **Waitress** – produktionsserver til Flask.
 - **Ruff og Pyright** – kodekvalitet og typekontrol.
+- **pytest** – automatiserede tests af beregningsfunktioner.
 
 ## Installation og opstart
 
@@ -72,6 +73,18 @@ uv run python -m streamlit run frontend/app.py
 
 Åbn http://localhost:8501 i browseren.
 
+## Tests
+
+Projektets beregningsfunktioner testes med pytest.
+
+Kør alle tests fra projektets hovedmappe:
+
+```bash
+uv run python -m pytest -v
+```
+
+Testene kan køres uden at starte applikationen.
+
 ## Projektstruktur
 
 ```text
@@ -88,6 +101,8 @@ SubTrack/
 │   ├── forms.py
 │   ├── savings.py
 │   └── style.css
+├── tests/
+│   └── test_calculations.py
 ├── .streamlit/
 │   └── config.toml
 ├── data/
