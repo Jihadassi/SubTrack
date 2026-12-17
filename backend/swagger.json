@@ -36,14 +36,24 @@
         "requestBody": {
           "$ref": "#/components/requestBodies/SubscriptionBody"
         },
-        "responses": {
-          "201": {
-            "$ref": "#/components/responses/Created"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          }
+       "responses": {
+  "201": {
+    "$ref": "#/components/responses/Created"
+  },
+  "400": {
+    "$ref": "#/components/responses/BadRequest"
+  },
+  "500": {
+    "description": "Intern serverfejl ved oprettelse af abonnement",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/Error"
         }
+      }
+    }
+  }
+}
       }
     },
     "/subscriptions/{id}": {
